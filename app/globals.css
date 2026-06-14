@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+@theme {
+  /* Wood + chalk palette (single locked warm-dark theme) */
+  --color-walnut-900: #1f160f;
+  --color-walnut-800: #2a1e16;
+  --color-walnut-700: #3e2c20;
+  --color-walnut-600: #4d3727;
+  --color-walnut-500: #6b4e38;
+  --color-chalkboard: #20262b;
+  --color-chalkboard-light: #2b333a;
+
+  --color-paper: #e8e0cf;
+  --color-paper-dim: #d9cfb8;
+
+  --color-chalk: #f2efe6;
+  --color-chalk-dim: #b7a893;
+
+  /* The one accent: painted-sign vermilion */
+  --color-vermilion-600: #c8431f;
+  --color-vermilion-500: #e0512f;
+  --color-vermilion-400: #ec6b4b;
+
+  /* Semantic-only secondary: sage for owned/success state */
+  --color-sage-500: #9db18a;
+  --color-sage-600: #7f956c;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-chalk: var(--font-caveat), ui-cursive, cursive;
+
+  --radius-card: 10px;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-walnut-800);
+  color: var(--color-chalk);
+  font-family: var(--font-body);
+  /* Layered wood-grain: subtle vertical plank seams over the base tone. */
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.13) 0px,
+      rgba(0, 0, 0, 0.13) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 2px,
+      transparent 2px,
+      transparent 120px
+    ),
+    radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(224, 81, 47, 0.06),
+      transparent 60%
+    );
+  background-attachment: fixed;
+}
+
+/* Fixed, pointer-events-none grain overlay (perf: never on scrolling layers). */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+@layer components {
+  /* Wooden crate panel with inset plank edges. */
+  .crate {
+    background-color: var(--color-walnut-700);
+    border: 1px solid rgba(0, 0, 0, 0.45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      inset 0 0 0 2px rgba(0, 0, 0, 0.18),
+      0 12px 28px -16px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Chalkboard surface for signage. */
+  .chalkboard {
+    background-color: var(--color-chalkboard);
+    background-image:
+      radial-gradient(
+        80% 50% at 20% 10%,
+        rgba(255, 255, 255, 0.04),
+        transparent 70%
+      ),
+      radial-gradient(
+        60% 40% at 85% 90%,
+        rgba(255, 255, 255, 0.03),
+        transparent 70%
+      );
+    border: 1px solid rgba(0, 0, 0, 0.5);
+    box-shadow:
+      inset 0 0 0 6px rgba(120, 90, 60, 0.18),
+      inset 0 0 0 7px rgba(0, 0, 0, 0.4),
+      0 16px 40px -22px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Painted-sign primary button (the one CTA intent). */
+  .sign-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-card);
+    background-color: var(--color-vermilion-500);
+    color: #fff7f2;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 0.7rem 1.25rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+      0 10px 22px -12px rgba(200, 67, 31, 0.8);
+    transition:
+      transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.15s ease;
+  }
+  .sign-btn:hover {
+    background-color: var(--color-vermilion-400);
+  }
+  .sign-btn:active {
+    transform: scale(0.97) translateY(1px);
+  }
+  .sign-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Secondary ghost-wood button. */
+  .wood-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-card);
+    background-color: transparent;
+    color: var(--color-chalk);
+    border: 1px solid var(--color-walnut-500);
+    font-weight: 600;
+    padding: 0.7rem 1.1rem;
+    transition:
+      transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .wood-btn:hover {
+    background-color: var(--color-walnut-700);
+    border-color: var(--color-walnut-600);
+  }
+  .wood-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Category / tag pill. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-walnut-500);
+    background-color: rgba(0, 0, 0, 0.18);
+    color: var(--color-chalk-dim);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 0.22rem 0.6rem;
+  }
+
+  /* Form fields. */
+  .field-label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--color-chalk);
+    margin-bottom: 0.35rem;
+  }
+  .field-input {
+    width: 100%;
+    border-radius: 8px;
+    background-color: var(--color-walnut-900);
+    border: 1px solid var(--color-walnut-600);
+    color: var(--color-chalk);
+    padding: 0.6rem 0.75rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field-input::placeholder {
+    color: #8c7d68;
+  }
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-vermilion-500);
+    box-shadow: 0 0 0 3px rgba(224, 81, 47, 0.25);
+  }
+  .field-error {
+    color: var(--color-vermilion-400);
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+  }
+}
+
+/* Honor reduced motion globally. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,97 @@
+import Link from "next/link";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { getCurrentUser } from "@/lib/auth/session";
+import {
+  getLatestPublished,
+  getOwnedProductIds,
+  getPublishedProducts,
+} from "@/lib/queries";
+import { CATEGORIES, CATEGORY_LABELS } from "@/lib/db/schema";
+import { ProductGrid, EmptyShelf } from "@/components/ProductGrid";
+import { PriceTagCard } from "@/components/PriceTagCard";
+import { SectionHeading } from "@/components/ChalkboardPanel";
+
+export default async function HomePage() {
+  const [user, featured, all] = await Promise.all([
+    getCurrentUser(),
+    getLatestPublished(),
+    getPublishedProducts(),
+  ]);
+  const ownedIds = await getOwnedProductIds(user?.id);
+  const rest = all.filter((p) => p.id !== featured?.id).slice(0, 8);
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-4 py-10">
+      {/* Hero */}
+      <section className="chalkboard rounded-[16px] p-8 md:p-12">
+        <div className="grid items-center gap-8 md:grid-cols-[1.3fr_1fr]">
+          <div>
+            <p className="font-chalk text-3xl text-sage-500">
+              Open daily, everything 99&cent;
+            </p>
+            <h1 className="mt-1 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-chalk md:text-6xl">
+              A new useful tool, built and sold every day.
+            </h1>
+            <p className="mt-4 max-w-md text-chalk-dim">
+              Small, sharp tools for programmers, designers, and everyday
+              computer users. Built on camera, zipped up, and stocked on the
+              shelf for less than a dollar.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/tools" className="sign-btn">
+                Browse the shelves <ArrowRight weight="bold" />
+              </Link>
+              {!user && (
+                <Link href="/register" className="wood-btn">
+                  Join the store
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {featured && (
+            <div>
+              <p className="mb-2 font-chalk text-xl text-sage-500">
+                Today&rsquo;s drop
+              </p>
+              <PriceTagCard product={featured} owned={ownedIds.has(featured.id)} featured />
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Aisle shortcuts */}
+      <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {CATEGORIES.map((cat) => (
+          <Link
+            key={cat}
+            href={`/tools?category=${cat}`}
+            className="crate group flex items-center justify-between rounded-[12px] px-5 py-4"
+          >
+            <span className="font-display text-lg font-bold text-chalk">
+              {CATEGORY_LABELS[cat]}
+            </span>
+            <ArrowRight
+              className="text-vermilion-400 transition-transform group-hover:translate-x-1"
+              weight="bold"
+            />
+          </Link>
+        ))}
+      </section>
+
+      {/* Latest */}
+      <section className="mt-12">
+        <SectionHeading
+          chalkLabel="Fresh on the shelf"
+          title="Latest tools"
+          className="mb-6"
+        />
+        {rest.length > 0 ? (
+          <ProductGrid products={rest} ownedIds={ownedIds} />
+        ) : (
+          <EmptyShelf message="The first tools are on their way. Check back soon." />
+        )}
+      </section>
+    </div>
+  );
+}
