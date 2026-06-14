@@ -3,11 +3,9 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Draggable } from "gsap/Draggable";
-import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, Draggable, InertiaPlugin);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface Card {
   text: string;
@@ -26,6 +24,22 @@ const CARDS: Card[] = [
   { text: "Grab a crate", left: 88, drop: 30, tilt: -2, tone: "#eadfca" },
 ];
 
+interface Pend {
+  el: HTMLElement;
+  rest: number;
+  phase: number;
+  freq: number;
+  breeze: number;
+  mult: number;
+  angle: number;
+  vel: number;
+  dragging: boolean;
+  pivotX: number;
+  pivotY: number;
+  lastA: number;
+  lastT: number;
+}
+
 export function HangingPostcards() {
   const rail = useRef<HTMLDivElement>(null);
 
@@ -33,69 +47,119 @@ export function HangingPostcards() {
     () => {
       const mm = gsap.matchMedia();
 
+      // Reduced motion: just sit at the resting tilt, no animation.
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.utils
+          .toArray<HTMLElement>(".postcard")
+          .forEach((el, i) => gsap.set(el, { rotation: CARDS[i]?.tilt ?? 0 }));
+      });
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const cards = gsap.utils.toArray<HTMLElement>(".postcard");
-        if (!cards.length) return;
+        const els = gsap.utils.toArray<HTMLElement>(".postcard");
+        if (!els.length) return;
 
-        // Per-card eased rotation setter and a mass-like multiplier.
-        const setters = cards.map((c) =>
-          gsap.quickTo(c, "rotation", { duration: 0.55, ease: "power3.out" }),
-        );
-        const mults = cards.map((_, i) => 0.7 + ((i * 7) % 5) * 0.16);
-        const MAX = 16;
-        const paused = new Set<number>();
+        const ps: Pend[] = els.map((el, i) => {
+          const c = CARDS[i];
+          return {
+            el,
+            rest: c?.tilt ?? 0,
+            phase: i * 1.3,
+            freq: 0.55 + i * 0.11, // each card sways at its own pace
+            breeze: 2.3 + (i % 3) * 0.8, // gentle idle amplitude (deg)
+            mult: 0.8 + (i % 4) * 0.12, // "mass" variation
+            angle: c?.tilt ?? 0,
+            vel: 0,
+            dragging: false,
+            pivotX: 0,
+            pivotY: 0,
+            lastA: c?.tilt ?? 0,
+            lastT: 0,
+          };
+        });
+        ps.forEach((p) => gsap.set(p.el, { rotation: p.angle }));
 
-        // Gentle settle back to hanging shortly after scrolling stops.
-        let restCall: ReturnType<typeof gsap.delayedCall> | null = null;
-
-        const trigger = ScrollTrigger.create({
+        // Scrolling gives the cards a push.
+        const st = ScrollTrigger.create({
           start: 0,
           end: "max",
           onUpdate: (self) => {
-            const v = self.getVelocity();
-            cards.forEach((_, i) => {
-              if (paused.has(i)) return;
-              const target = gsap.utils.clamp(
-                -MAX,
-                MAX,
-                v * -0.006 * mults[i],
-              );
-              setters[i](target);
-            });
-            restCall?.kill();
-            restCall = gsap.delayedCall(0.12, () => {
-              cards.forEach((_, i) => {
-                if (!paused.has(i)) setters[i](0);
-              });
+            const imp = gsap.utils.clamp(-90, 90, self.getVelocity() * -0.03);
+            ps.forEach((p) => {
+              if (!p.dragging) p.vel += imp * p.mult * 0.12;
             });
           },
         });
 
-        // Grab-and-fling physics: pendulum that swings back to hanging.
-        const draggables = cards.map((card, i) =>
-          Draggable.create(card, {
-            type: "rotation",
-            inertia: true,
-            bounds: { minRotation: -82, maxRotation: 82 },
-            dragResistance: 0.08,
-            snap: () => 0, // gravity: settle back to hanging
-            onPress() {
-              paused.add(i);
-            },
-            onThrowComplete() {
-              paused.delete(i);
-            },
-            onRelease() {
-              // Fallback so a click with no throw still resumes scroll-sway.
-              gsap.delayedCall(0.7, () => paused.delete(i));
-            },
-          }),
-        );
+        // Damped-spring pendulum integrator, driven by a soft breeze.
+        const tick = (time: number, dt: number) => {
+          const dtSec = Math.min(dt / 1000, 0.05) || 0.016;
+          const stiffness = 7;
+          const damping = 1.4;
+          for (const p of ps) {
+            if (p.dragging) continue;
+            const target = p.rest + Math.sin(time * p.freq + p.phase) * p.breeze;
+            const acc = -stiffness * (p.angle - target) - damping * p.vel;
+            p.vel = gsap.utils.clamp(-260, 260, p.vel + acc * dtSec);
+            p.angle += p.vel * dtSec;
+            gsap.set(p.el, { rotation: p.angle });
+          }
+        };
+        gsap.ticker.add(tick);
+
+        // Grab and pull a card directly (maps pointer position to swing angle).
+        let active: Pend | null = null;
+
+        const onDown = (e: PointerEvent) => {
+          const target = e.target as HTMLElement;
+          const p = ps.find((pp) => pp.el.contains(target));
+          if (!p) return;
+          active = p;
+          p.dragging = true;
+          const r = p.el.getBoundingClientRect();
+          p.pivotX = r.left + r.width / 2;
+          p.pivotY = r.top;
+          p.lastA = p.angle;
+          p.lastT = performance.now();
+          e.preventDefault();
+        };
+
+        const onMove = (e: PointerEvent) => {
+          if (!active) return;
+          const dx = e.clientX - active.pivotX;
+          const dy = Math.max(e.clientY - active.pivotY, 1);
+          const a = gsap.utils.clamp(
+            -72,
+            72,
+            (Math.atan2(dx, dy) * 180) / Math.PI,
+          );
+          const now = performance.now();
+          const dts = Math.max((now - active.lastT) / 1000, 0.001);
+          active.vel = (a - active.lastA) / dts; // release velocity = flick
+          active.lastA = a;
+          active.lastT = now;
+          active.angle = a;
+          gsap.set(active.el, { rotation: a });
+        };
+
+        const onUp = () => {
+          if (!active) return;
+          active.vel = gsap.utils.clamp(-320, 320, active.vel);
+          active.dragging = false;
+          active = null;
+        };
+
+        ps.forEach((p) => p.el.addEventListener("pointerdown", onDown));
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
 
         return () => {
-          restCall?.kill();
-          trigger.kill();
-          draggables.forEach((d) => d[0]?.kill());
+          gsap.ticker.remove(tick);
+          st.kill();
+          ps.forEach((p) => p.el.removeEventListener("pointerdown", onDown));
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
         };
       });
     },
@@ -110,17 +174,14 @@ export function HangingPostcards() {
       {/* the taut horizontal string */}
       <div className="absolute left-4 right-4 top-0 h-px bg-gradient-to-r from-transparent via-[#caa977]/70 to-transparent" />
 
-      {CARDS.map((c, i) => (
+      {CARDS.map((c) => (
         <div
           key={c.text}
           className="absolute top-0"
           style={{ left: `${c.left}%`, transform: "translateX(-50%)" }}
         >
           {/* swinging group: string + pin + card, pivoting at the rail */}
-          <div
-            className="postcard pointer-events-auto flex flex-col items-center"
-            style={{ rotate: `${c.tilt}deg` }}
-          >
+          <div className="postcard pointer-events-auto flex flex-col items-center">
             <div
               className="w-px bg-[#b89567]"
               style={{ height: `${c.drop}px` }}
