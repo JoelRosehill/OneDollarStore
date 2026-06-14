@@ -1,5 +1,14 @@
 # OneDollarStore
 
+The One Dollar Store: a wooden-shack themed digital storefront selling small
+useful tools for 99 cents each. Single Next.js 16 app (App Router, TS, Tailwind
+v4) with storefront + role-gated admin, Drizzle/SQLite, custom session auth, and
+local file storage. See `README.md` for setup and architecture.
+
+Common commands: `npm run dev`, `npm run build`, `npm run db:migrate`,
+`npm run db:seed`. Payments go through the `PaymentProvider` seam
+(`lib/payments/`) with a mock provider; real Stripe is a later drop-in.
+
 ## Installed skills
 
 - **taste-skill** (`/design-taste-frontend`) — anti-slop frontend skill for

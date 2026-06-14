@@ -1,0 +1,75 @@
+# The One Dollar Store
+
+A playful, wooden-shack themed digital storefront. A new useful tool is built
+and shipped every day, zipped up, and sold for 99 cents. Tools for programmers,
+designers, and everyday computer users.
+
+This is a single self-contained Next.js app: storefront, admin back office, and
+file delivery all in one, backed by SQLite and the local filesystem.
+
+## Stack
+
+- **Next.js 16** (App Router) + TypeScript + React 19
+- **Tailwind v4** with a custom warm-wood / chalkboard design system
+- **Drizzle ORM** over **better-sqlite3** (self-contained, no DB server)
+- Custom session auth (hashed tokens, Argon2id) with `admin` / `customer` roles
+- Local file storage for uploaded `.zip` tools and cover images
+- A `PaymentProvider` seam with a mock provider (drop in Stripe later)
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env        # then edit values (see below)
+npm run db:migrate          # create the SQLite schema
+npm run db:seed             # create the admin user + 16 starter tools
+npm run dev                 # http://localhost:3000
+```
+
+### Environment (`.env`)
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLite file path (default `./data/store.db`) |
+| `STORAGE_DIR` | Directory for uploaded zips + covers (default `./storage`) |
+| `SESSION_SECRET` | Long random string |
+| `PAYMENT_PROVIDER` | `mock` (default). `stripe` is reserved for later. |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` / `SEED_ADMIN_NAME` | Used only by `db:seed` to create the first admin |
+
+The default seeded admin is `admin@onedollarstore.test` /
+`changeme-admin-123` (change these in `.env` before seeding for anything real).
+
+## How it works
+
+- **Storefront** (`/`, `/tools`, `/tools/[slug]`): browse the crate-grid catalog,
+  filter by aisle, and open a tool to buy it for 99 cents.
+- **Mock checkout**: `Buy` creates a pending order, the checkout page completes a
+  fake payment, and the tool lands in your **library** (`/library`) to download.
+- **Downloads** are streamed through `/api/download/[productId]` and gated: only
+  the buyer (or an admin) can fetch a tool's zip. Files are stored under random
+  UUID names outside any public directory, so there is no guessable URL.
+- **Admin** (`/admin`, admin role only): add a tool with a `.zip` upload, edit or
+  replace it, publish/unpublish, and view orders. Non-admins get a 404.
+
+## Swapping in real payments
+
+Everything talks to the `PaymentProvider` interface in
+`lib/payments/provider.ts`. To go live, implement a `StripePaymentProvider`
+(hosted Checkout + a `/api/webhooks/stripe` route that calls `confirmPayment`),
+select it in `lib/payments/index.ts`, and set `PAYMENT_PROVIDER=stripe`. The
+order/entitlement model and every call site already fit.
+
+## Project layout
+
+```
+app/(store)        storefront pages
+app/(admin)/admin  admin back office (role-gated)
+app/api            gated download + cover streaming
+app/actions        auth, checkout, product-CRUD server actions
+lib/db             Drizzle schema, client, migrations
+lib/auth           password hashing + session/role/entitlement helpers
+lib/storage.ts     atomic file writes, zip magic-byte validation, streaming
+lib/payments       PaymentProvider seam + mock provider
+components          design-system components (price tags, crates, chalkboards)
+scripts            migrate + seed
+```
