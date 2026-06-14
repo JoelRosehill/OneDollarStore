@@ -226,18 +226,27 @@ body {
   }
 }
 
-/* Hanging postcards: pin + string scaffolding. */
+/* Hanging postcards swaying in the wind (pure CSS, pivots at the rail). */
 .postcard-rail {
   position: relative;
 }
-.postcard {
-  transform-origin: 50% 0; /* swing pivots at the rail, like a pendulum */
-  will-change: transform;
-  touch-action: none;
-  cursor: grab;
+@keyframes postcard-sway {
+  0% {
+    transform: rotate(var(--sway-a, -4deg));
+  }
+  50% {
+    transform: rotate(var(--sway-b, 4deg));
+  }
+  100% {
+    transform: rotate(var(--sway-a, -4deg));
+  }
 }
-.postcard:active {
-  cursor: grabbing;
+.postcard {
+  transform-origin: 50% 0; /* pivots at the string, like a pendulum */
+  transform: rotate(var(--sway-a, 0deg));
+  animation: postcard-sway var(--sway-dur, 4s) ease-in-out var(--sway-delay, 0s)
+    infinite;
+  will-change: transform;
 }
 
 /* Honor reduced motion globally. */
@@ -249,5 +258,12 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Exception: the postcard bunting is a deliberate ambient sway the shop owner
+     asked to keep. Gentle and decorative, so it plays even under reduce-motion. */
+  .postcard {
+    animation: postcard-sway var(--sway-dur, 4s) ease-in-out
+      var(--sway-delay, 0s) infinite !important;
   }
 }
