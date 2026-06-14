@@ -25,3 +25,18 @@ Common commands: `npm run dev`, `npm run build`, `npm run db:migrate`,
   `.claude/skills/emil-design-eng/ORIGIN.md`
   (from https://github.com/emilkowalski/skill).
   Use it for craft, motion, and interaction-quality guidance.
+- **gsap-scrolltrigger** (`/gsap-scrolltrigger`) and **gsap-react**
+  (`/gsap-react`) — official GreenSock skills for scroll-driven animation and
+  React/Next.js setup + cleanup. Live at `.claude/skills/gsap-scrolltrigger/`
+  and `.claude/skills/gsap-react/`. Source & notes in each `ORIGIN.md`
+  (from https://github.com/greensock/gsap-skills, MIT).
+  Use them for any GSAP/ScrollTrigger work. The storefront animations
+  (`components/HangingPostcards.tsx`, `ScrollReveal.tsx`, `Parallax.tsx`) follow
+  these.
+
+## Animation conventions
+
+GSAP owns scroll/physics motion; do not mix GSAP and Motion on the same element
+tree (taste-skill rule). All GSAP runs client-side via `useGSAP()` and is gated
+behind `gsap.matchMedia("(prefers-reduced-motion: no-preference)")` so reduced
+motion degrades to static. Register plugins once in the component that uses them.
