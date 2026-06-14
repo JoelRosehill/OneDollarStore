@@ -9,6 +9,7 @@ import {
 } from "@/lib/db/schema";
 import { ProductGrid, EmptyShelf } from "@/components/ProductGrid";
 import { SectionHeading } from "@/components/ChalkboardPanel";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 export const metadata: Metadata = { title: "Browse tools" };
 
@@ -51,7 +52,9 @@ export default async function ToolsPage({
       </div>
 
       {products.length > 0 ? (
-        <ProductGrid products={products} ownedIds={ownedIds} />
+        <ScrollReveal>
+          <ProductGrid products={products} ownedIds={ownedIds} />
+        </ScrollReveal>
       ) : (
         <EmptyShelf message="No tools in this aisle yet. Try another aisle." />
       )}

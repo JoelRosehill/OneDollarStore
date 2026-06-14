@@ -13,6 +13,7 @@ import { getCurrentUser, userOwnsProduct } from "@/lib/auth/session";
 import { CATEGORY_LABELS, type Category } from "@/lib/db/schema";
 import { ProductCover } from "@/components/ProductCover";
 import { PriceTag } from "@/components/PriceTag";
+import { ScrollSwing } from "@/components/ScrollSwing";
 import { startCheckout } from "@/app/actions/checkout";
 import { formatPrice, parseTags } from "@/lib/utils";
 
@@ -70,8 +71,10 @@ export default async function ProductPage({
           </h1>
           <p className="mt-3 text-lg text-chalk-dim">{product.summary}</p>
 
-          <div className="mt-6 flex items-center gap-4">
-            <PriceTag cents={product.priceCents} className="scale-125 origin-left" />
+          <div className="mt-6">
+            <ScrollSwing origin="14% 6%">
+              <PriceTag cents={product.priceCents} className="scale-125 origin-left" />
+            </ScrollSwing>
           </div>
 
           <div className="mt-8">

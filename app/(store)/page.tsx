@@ -10,6 +10,9 @@ import { CATEGORIES, CATEGORY_LABELS } from "@/lib/db/schema";
 import { ProductGrid, EmptyShelf } from "@/components/ProductGrid";
 import { PriceTagCard } from "@/components/PriceTagCard";
 import { SectionHeading } from "@/components/ChalkboardPanel";
+import { HangingPostcards } from "@/components/HangingPostcards";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { Parallax } from "@/components/Parallax";
 
 export default async function HomePage() {
   const [user, featured, all] = await Promise.all([
@@ -21,7 +24,11 @@ export default async function HomePage() {
   const rest = all.filter((p) => p.id !== featured?.id).slice(0, 8);
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-10">
+    <>
+      {/* Postcards strapped to a string across the top of the page */}
+      <HangingPostcards />
+
+      <div className="mx-auto max-w-[1200px] px-4 pb-10">
       {/* Hero */}
       <section className="chalkboard rounded-[16px] p-8 md:p-12">
         <div className="grid items-center gap-8 md:grid-cols-[1.3fr_1fr]">
@@ -50,12 +57,12 @@ export default async function HomePage() {
           </div>
 
           {featured && (
-            <div>
+            <Parallax distance={34}>
               <p className="mb-2 font-chalk text-xl text-sage-500">
                 Today&rsquo;s drop
               </p>
               <PriceTagCard product={featured} owned={ownedIds.has(featured.id)} featured />
-            </div>
+            </Parallax>
           )}
         </div>
       </section>
@@ -87,11 +94,14 @@ export default async function HomePage() {
           className="mb-6"
         />
         {rest.length > 0 ? (
-          <ProductGrid products={rest} ownedIds={ownedIds} />
+          <ScrollReveal>
+            <ProductGrid products={rest} ownedIds={ownedIds} />
+          </ScrollReveal>
         ) : (
           <EmptyShelf message="The first tools are on their way. Check back soon." />
         )}
       </section>
-    </div>
+      </div>
+    </>
   );
 }

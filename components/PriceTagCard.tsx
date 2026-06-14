@@ -1,12 +1,14 @@
-"use client";
-
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { CheckCircle } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { ProductCover } from "./ProductCover";
 import { PriceTag } from "./PriceTag";
 import { CATEGORY_LABELS, type Product } from "@/lib/db/schema";
 
+/**
+ * Server component. Hover lift + slight tilt are pure CSS (see `.tag-card` in
+ * globals.css) so GSAP, not Motion, owns all JS-driven motion in the app.
+ * The `reveal-card` class is the target for the scroll reveal (ScrollReveal).
+ */
 export function PriceTagCard({
   product,
   owned = false,
@@ -16,14 +18,8 @@ export function PriceTagCard({
   owned?: boolean;
   featured?: boolean;
 }) {
-  const reduce = useReducedMotion();
-
   return (
-    <motion.div
-      whileHover={reduce ? undefined : { rotate: -1.2, y: -4 }}
-      transition={{ type: "spring", stiffness: 220, damping: 16 }}
-      className="crate group h-full rounded-[10px] p-3"
-    >
+    <div className="tag-card reveal-card crate group h-full rounded-[10px] p-3">
       <Link href={`/tools/${product.slug}`} className="flex h-full flex-col">
         <div className="relative overflow-hidden rounded-[8px] border border-black/40">
           <ProductCover
@@ -41,7 +37,10 @@ export function PriceTagCard({
         </div>
 
         <div className="mt-3 flex flex-1 flex-col">
-          <span className="pill self-start">{CATEGORY_LABELS[product.category as keyof typeof CATEGORY_LABELS] ?? product.category}</span>
+          <span className="pill self-start">
+            {CATEGORY_LABELS[product.category as keyof typeof CATEGORY_LABELS] ??
+              product.category}
+          </span>
           <h3 className="mt-2 font-display text-lg font-bold leading-tight text-chalk">
             {product.title}
           </h3>
@@ -53,6 +52,6 @@ export function PriceTagCard({
           </span>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }

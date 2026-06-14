@@ -213,6 +213,31 @@ body {
     font-size: 0.8rem;
     margin-top: 0.3rem;
   }
+
+  /* Product card: CSS-only hover lift + tilt (GSAP owns JS motion). */
+  .tag-card {
+    transform-origin: top center;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.25s ease;
+    will-change: transform;
+  }
+  .tag-card:hover {
+    transform: translateY(-5px) rotate(-1.1deg);
+  }
+}
+
+/* Hanging postcards: pin + string scaffolding. */
+.postcard-rail {
+  position: relative;
+}
+.postcard {
+  transform-origin: 50% 0; /* swing pivots at the rail, like a pendulum */
+  will-change: transform;
+  touch-action: none;
+  cursor: grab;
+}
+.postcard:active {
+  cursor: grabbing;
 }
 
 /* Honor reduced motion globally. */
