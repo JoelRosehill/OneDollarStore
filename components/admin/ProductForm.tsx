@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
+import { IconStudio } from "@/components/admin/IconStudio";
 import {
   createProduct,
   updateProduct,
@@ -17,9 +18,10 @@ export function ProductForm({ product }: { product?: Product }) {
   const isEdit = Boolean(product);
   const action = isEdit ? updateProduct : createProduct;
   const [state, formAction] = useActionState(action, initial);
+  const formRef = useRef<HTMLFormElement>(null);
 
   return (
-    <form action={formAction} className="flex max-w-2xl flex-col gap-5">
+    <form ref={formRef} action={formAction} className="flex max-w-2xl flex-col gap-5">
       {isEdit && <input type="hidden" name="id" value={product!.id} />}
 
       <div>
@@ -135,10 +137,14 @@ export function ProductForm({ product }: { product?: Product }) {
         )}
       </div>
 
+      <IconStudio formRef={formRef} initialValue={product?.iconData ?? ""} />
+
       <div>
         <label htmlFor="cover" className="field-label">
           Cover image{" "}
-          <span className="font-normal text-chalk-dim">— optional</span>
+          <span className="font-normal text-chalk-dim">
+            — optional, used only when no pixel icon is set
+          </span>
         </label>
         <input
           id="cover"

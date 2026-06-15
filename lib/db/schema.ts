@@ -36,6 +36,8 @@ export const products = sqliteTable("products", {
   // JSON-encoded string[] of tags.
   tags: text("tags").notNull().default("[]"),
   coverImagePath: text("cover_image_path"),
+  // JSON pixel-art icon (see lib/icon.ts). When set, used as the cover art.
+  iconData: text("icon_data"),
   zipFilePath: text("zip_file_path"),
   zipOriginalName: text("zip_original_name"),
   zipSizeBytes: integer("zip_size_bytes"),

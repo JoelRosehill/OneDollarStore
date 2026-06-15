@@ -51,6 +51,21 @@ The default seeded admin is `admin@onedollarstore.test` /
 - **Admin** (`/admin`, admin role only): add a tool with a `.zip` upload, edit or
   replace it, publish/unpublish, and view orders. Non-admins get a 404.
 
+## Tool icons (pixel art)
+
+Each tool's cover art is a colored rounded square with a pixel-art sprite,
+stored as JSON on the product (`products.icon_data`). In the admin product form,
+the **Icon Studio** lets you:
+
+1. Click **Copy AI prompt** (the prompt is built from the tool's title and
+   summary).
+2. Paste it into any AI and ask for the icon.
+3. Paste the returned JSON back into the studio. It validates and previews live.
+
+The JSON schema is defined and validated in `lib/icon.ts` and rendered by
+`components/PixelIcon.tsx`. Cover-art priority is: pixel icon, then an uploaded
+cover image, then a generated monogram fallback.
+
 ## Swapping in real payments
 
 Everything talks to the `PaymentProvider` interface in

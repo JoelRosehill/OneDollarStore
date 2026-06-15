@@ -16,6 +16,23 @@ import {
   saveZip,
 } from "@/lib/storage";
 import { newId, parseTagInput, slugify } from "@/lib/utils";
+import { validateIconJson } from "@/lib/icon";
+
+/**
+ * Read + validate the icon JSON from the form.
+ * Returns the normalized JSON string, null (cleared/absent), or an error.
+ */
+function readIconData(
+  formData: FormData,
+): { ok: true; value: string | null } | { ok: false; error: string } {
+  const raw = String(formData.get("iconData") ?? "").trim();
+  if (!raw) return { ok: true, value: null };
+  const result = validateIconJson(raw);
+  if (!result.ok || !result.icon) {
+    return { ok: false, error: `Icon: ${result.error ?? "invalid JSON"}` };
+  }
+  return { ok: true, value: JSON.stringify(result.icon) };
+}
 
 async function ensureAdmin() {
   const user = await getCurrentUser();
@@ -113,6 +130,9 @@ export async function createProduct(
     return { error: "A .zip tool file is required" };
   }
 
+  const icon = readIconData(formData);
+  if (!icon.ok) return { error: icon.error };
+
   let zipMeta: Awaited<ReturnType<typeof handleZipUpload>>;
   let coverPath: string | null = null;
   try {
@@ -140,6 +160,7 @@ export async function createProduct(
     category: parsed.data.category,
     tags: JSON.stringify(parseTagInput(String(formData.get("tags") ?? ""))),
     coverImagePath: coverPath,
+    iconData: icon.value,
     zipFilePath: zipMeta.zipFilePath,
     zipOriginalName: zipMeta.zipOriginalName,
     zipSizeBytes: zipMeta.zipSizeBytes,
@@ -167,6 +188,9 @@ export async function updateProduct(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid fields" };
   }
+
+  const icon = readIconData(formData);
+  if (!icon.ok) return { error: icon.error };
 
   let newZip: Awaited<ReturnType<typeof handleZipUpload>> | null = null;
   let newCover: string | null = null;
@@ -199,6 +223,7 @@ export async function updateProduct(
       category: parsed.data.category,
       tags: JSON.stringify(parseTagInput(String(formData.get("tags") ?? ""))),
       published: formData.get("published") === "on",
+      iconData: icon.value,
       ...(newZip
         ? {
             zipFilePath: newZip.zipFilePath,

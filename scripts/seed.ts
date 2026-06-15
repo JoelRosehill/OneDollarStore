@@ -21,6 +21,67 @@ const adminName = process.env.SEED_ADMIN_NAME ?? "Shopkeeper";
 
 const ARGON = { memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
 
+// --- A couple of example pixel-art icons (the rest are added via the admin
+// Icon Studio). Drawn procedurally so they are clean and recognizable. ---
+type Icon = {
+  size: number;
+  background: string;
+  palette: string[];
+  pixels: number[][];
+};
+
+function blankGrid(size: number): number[][] {
+  return Array.from({ length: size }, () => Array.from({ length: size }, () => 0));
+}
+
+// Contrast Cop: a circle split into light / accent halves.
+function contrastIcon(): Icon {
+  const size = 16;
+  const px = blankGrid(size);
+  const c = 7.5;
+  const r = 7;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x - c;
+      const dy = y - c;
+      if (dx * dx + dy * dy <= r * r) px[y][x] = x < c ? 1 : 2;
+    }
+  }
+  return { size, background: "#20262b", palette: ["transparent", "#f2efe6", "#e0512f"], pixels: px };
+}
+
+// Palette Smith: four paint blobs in a 2x2.
+function paletteIcon(): Icon {
+  const size = 16;
+  const px = blankGrid(size);
+  const blobs = [
+    { cx: 5, cy: 5, color: 1 },
+    { cx: 11, cy: 5, color: 2 },
+    { cx: 5, cy: 11, color: 3 },
+    { cx: 11, cy: 11, color: 4 },
+  ];
+  for (const b of blobs) {
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const dx = x - b.cx;
+        const dy = y - b.cy;
+        if (dx * dx + dy * dy <= 9) px[y][x] = b.color;
+      }
+    }
+  }
+  return {
+    size,
+    background: "#2a1e16",
+    palette: ["transparent", "#e0512f", "#9db18a", "#d6b25e", "#7aa6d6"],
+    pixels: px,
+  };
+}
+
+const SEED_ICONS: Record<string, Icon> = {
+  "contrast-cop": contrastIcon(),
+  "palette-smith": paletteIcon(),
+};
+
 async function main() {
   for (const dir of [dirname(databaseUrl), zipDir]) {
     if (dir && !existsSync(dir)) mkdirSync(dir, { recursive: true });
@@ -112,6 +173,17 @@ async function main() {
   }
 
   console.log(`Products: ${created} created, ${skipped} already present.`);
+
+  // Apply example icons (also refreshes them on existing rows).
+  let icons = 0;
+  for (const [slug, icon] of Object.entries(SEED_ICONS)) {
+    const res = sqlite
+      .prepare("UPDATE products SET icon_data = ?, updated_at = ? WHERE slug = ?")
+      .run(JSON.stringify(icon), Date.now(), slug);
+    icons += res.changes;
+  }
+  console.log(`Icons applied to ${icons} product(s).`);
+
   sqlite.close();
   console.log("Seed complete.");
 }
