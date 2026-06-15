@@ -39,7 +39,7 @@ export default async function AdminDashboard() {
         ))}
       </div>
 
-      <div className="crate mt-8 overflow-hidden rounded-[12px]">
+      <div className="crate mt-8 overflow-x-auto rounded-[12px]">
         <div className="border-b border-black/40 px-5 py-3">
           <h2 className="font-display font-bold text-chalk">Recent orders</h2>
         </div>

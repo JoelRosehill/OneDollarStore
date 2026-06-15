@@ -30,13 +30,13 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-[1200px] px-4 pb-10">
       {/* Hero */}
-      <section className="chalkboard rounded-[16px] p-8 md:p-12">
+      <section className="chalkboard rounded-[16px] p-6 sm:p-8 md:p-12">
         <div className="grid items-center gap-8 md:grid-cols-[1.3fr_1fr]">
           <div>
-            <p className="font-chalk text-3xl text-sage-500">
+            <p className="font-chalk text-2xl text-sage-500 sm:text-3xl">
               Open daily, everything 99&cent;
             </p>
-            <h1 className="mt-1 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-chalk md:text-6xl">
+            <h1 className="mt-1 font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-chalk sm:text-4xl md:text-6xl">
               A new useful tool, built and sold every day.
             </h1>
             <p className="mt-4 max-w-md text-chalk-dim">
@@ -44,12 +44,12 @@ export default async function HomePage() {
               computer users. Built on camera, zipped up, and stocked on the
               shelf for less than a dollar.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/tools" className="sign-btn">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/tools" className="sign-btn justify-center">
                 Browse the shelves <ArrowRight weight="bold" />
               </Link>
               {!user && (
-                <Link href="/register" className="wood-btn">
+                <Link href="/register" className="wood-btn justify-center">
                   Join the store
                 </Link>
               )}

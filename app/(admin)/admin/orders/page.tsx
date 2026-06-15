@@ -17,8 +17,8 @@ export default async function AdminOrdersPage() {
           <p className="text-chalk-dim">No orders yet.</p>
         </div>
       ) : (
-        <div className="crate overflow-hidden rounded-[12px]">
-          <table className="w-full text-left text-sm">
+        <div className="crate overflow-x-auto rounded-[12px]">
+          <table className="w-full min-w-[440px] text-left text-sm">
             <thead className="text-chalk-dim">
               <tr className="border-b border-black/40">
                 <th className="px-4 py-3 font-semibold">Buyer</th>

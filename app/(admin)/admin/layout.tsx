@@ -5,6 +5,7 @@ import {
   Package,
   Receipt,
   Storefront,
+  SignOut,
 } from "@phosphor-icons/react/dist/ssr";
 import { getCurrentUser } from "@/lib/auth/session";
 import { logoutAction } from "@/app/actions/auth";
@@ -22,33 +23,37 @@ export default async function AdminLayout({
   return (
     <div className="min-h-[100dvh] bg-walnut-900">
       <header className="border-b border-black/50 bg-walnut-800">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4">
-          <div className="flex items-center gap-6">
-            <Link href="/admin" className="flex items-center gap-2">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex items-center gap-2 sm:gap-6">
+            <Link href="/admin" className="flex shrink-0 items-center gap-2">
               <span className="font-display text-lg font-extrabold text-chalk">
                 Stockroom
               </span>
-              <span className="pill">admin</span>
+              <span className="pill hidden sm:inline-flex">admin</span>
             </Link>
-            <nav className="hidden items-center gap-1 sm:flex">
+            <nav className="flex items-center gap-0.5 sm:gap-1">
               <AdminLink href="/admin" icon={<ChartBar size={18} />} label="Dashboard" />
               <AdminLink href="/admin/products" icon={<Package size={18} />} label="Products" />
               <AdminLink href="/admin/orders" icon={<Receipt size={18} />} label="Orders" />
             </nav>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-chalk-dim hover:text-chalk"
+              aria-label="View store"
+              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-semibold text-chalk-dim hover:text-chalk sm:px-3"
             >
-              <Storefront size={18} /> View store
+              <Storefront size={18} />{" "}
+              <span className="hidden sm:inline">View store</span>
             </Link>
             <form action={logoutAction}>
               <button
                 type="submit"
-                className="rounded-md px-3 py-2 text-sm font-semibold text-chalk-dim hover:text-chalk"
+                aria-label="Sign out"
+                className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-semibold text-chalk-dim hover:text-chalk sm:px-3"
               >
-                Sign out
+                <SignOut size={18} className="sm:hidden" />
+                <span className="hidden sm:inline">Sign out</span>
               </button>
             </form>
           </div>
@@ -71,10 +76,11 @@ function AdminLink({
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-chalk-dim hover:bg-walnut-700 hover:text-chalk"
+      aria-label={label}
+      className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-semibold text-chalk-dim hover:bg-walnut-700 hover:text-chalk sm:px-3"
     >
       {icon}
-      {label}
+      <span className="hidden sm:inline">{label}</span>
     </Link>
   );
 }
