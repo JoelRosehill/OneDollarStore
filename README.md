@@ -51,6 +51,16 @@ The default seeded admin is `admin@onedollarstore.test` /
 - **Admin** (`/admin`, admin role only): add a tool with a `.zip` upload, edit or
   replace it, publish/unpublish, and view orders. Non-admins get a 404.
 
+## Buying (sign-in optional)
+
+- **Signed-in buyers** get a permanent library and can re-download anytime
+  (`/api/download/[productId]`, entitlement-checked).
+- **Guests** can buy without an account. On payment they get a **one-time**
+  download link that **expires after 15 minutes** and is **tied to one computer**
+  (matched by IP or the guest cookie). Implemented with the `download_grants`
+  table and `/api/guest-download/[token]`. The success page offers creating an
+  account to keep purchases.
+
 ## Tool descriptions (markdown)
 
 A tool's **Description** is written in Markdown. The admin form has a

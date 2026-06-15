@@ -93,7 +93,8 @@ export interface OrderRow {
 }
 
 export async function getRecentOrders(limit = 50): Promise<OrderRow[]> {
-  return db
+  // Left join so guest orders (no user) are included.
+  const rows = await db
     .select({
       id: orders.id,
       status: orders.status,
@@ -104,10 +105,15 @@ export async function getRecentOrders(limit = 50): Promise<OrderRow[]> {
       buyerName: users.displayName,
     })
     .from(orders)
-    .innerJoin(users, eq(orders.userId, users.id))
+    .leftJoin(users, eq(orders.userId, users.id))
     .orderBy(desc(orders.createdAt))
     .limit(limit)
     .all();
+  return rows.map((r) => ({
+    ...r,
+    buyerEmail: r.buyerEmail ?? "guest",
+    buyerName: r.buyerName ?? "Guest",
+  }));
 }
 
 export async function getAdminStats() {

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Lock } from "@phosphor-icons/react/dist/ssr";
 import { db } from "@/lib/db";
 import { orderItems, orders, products } from "@/lib/db/schema";
-import { getCurrentUser } from "@/lib/auth/session";
+import { authorizeOrder } from "@/lib/orders";
 import { payOrder } from "@/app/actions/checkout";
 import { ChalkboardPanel } from "@/components/ChalkboardPanel";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -19,15 +19,16 @@ export default async function CheckoutPage({
   params: Promise<{ orderId: string }>;
 }) {
   const { orderId } = await params;
-  const user = await getCurrentUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(`/checkout/${orderId}`)}`);
 
-  const order = await db
-    .select()
-    .from(orders)
-    .where(and(eq(orders.id, orderId), eq(orders.userId, user.id)))
-    .get();
+  const order = await db.select().from(orders).where(eq(orders.id, orderId)).get();
   if (!order) notFound();
+  // A user order viewed while signed out: nudge to sign in. Otherwise gate.
+  if (!(await authorizeOrder(order))) {
+    if (order.userId) {
+      redirect(`/login?next=${encodeURIComponent(`/checkout/${orderId}`)}`);
+    }
+    notFound();
+  }
   if (order.status === "paid") redirect(`/orders/${order.id}/success`);
 
   const item = await db

@@ -93,17 +93,23 @@ export function parseIcon(raw: string | null | undefined): IconData | null {
 export function buildIconPrompt(title: string, summary: string): string {
   const name = title.trim() || "this tool";
   const desc = summary.trim() || "a small useful software tool";
-  return `You are a pixel-art icon generator. Design a ${ICON_SIZE}x${ICON_SIZE} pixel-art icon for an app called "${name}". What it does: ${desc}
+  return `You are an expert pixel-art icon artist. Design a polished ${ICON_SIZE}x${ICON_SIZE} app icon for a tool called "${name}". What it does: ${desc}
 
 Return ONLY strict, minified JSON (no markdown, no code fences, no commentary) in EXACTLY this shape:
 {"size":${ICON_SIZE},"background":"#RRGGBB","palette":["transparent","#RRGGBB","#RRGGBB"],"pixels":[[...],[...]]}
 
-Rules:
+Hard rules (must follow exactly):
 - "size" must be ${ICON_SIZE}.
-- "palette" is an array of up to 12 colors. Index 0 MUST be the string "transparent". All other entries are "#RRGGBB" hex colors.
-- "pixels" is an array of exactly ${ICON_SIZE} rows; each row is an array of exactly ${ICON_SIZE} integers. Each integer is an index into "palette" (0 = transparent/empty).
-- "background" is the rounded square's fill color behind the art (a solid "#RRGGBB").
-- Draw a clear, centered, recognizable silhouette that represents the tool. Leave a 1-2 pixel transparent margin around the edges.
-- Use a warm, cohesive palette that suits a wooden general-store theme. You may use the brand accent vermilion #e0512f. Keep good contrast against the background.
-- Do not output anything except the JSON object.`;
+- "palette": index 0 MUST be the string "transparent"; every other entry is a "#RRGGBB" hex color. Use 5 to 10 colors total.
+- "pixels": exactly ${ICON_SIZE} rows, each row exactly ${ICON_SIZE} integers, each an index into "palette" (0 = empty).
+- "background": one solid "#RRGGBB" behind the art.
+
+Make it look GOOD, not flat:
+- Draw one bold, instantly recognizable object that represents the tool. Fill most of the canvas: the subject should span roughly 12x12, centered, with only a 1-2 pixel transparent margin. No tiny lonely shapes.
+- Give the subject a 1px DARK OUTLINE (a near-black or deep-shade color from the palette) all the way around so it reads crisply against the background.
+- SHADE with at least 2-3 tones of the main color: lighter tones on the top-left (light source) and darker tones on the bottom-right. Add a small highlight and a small shadow. This volume is what makes it look cool instead of flat.
+- Keep shapes chunky: avoid 1px isolated specks, thin single-pixel lines, and any lettering or text. Solid, readable forms only.
+- Color: warm, cohesive palette fitting a cozy wooden general-store theme (warm woods, cream, deep teal/green, mustard). Use the brand accent vermilion #e0512f for one focal element. Pick a "background" that contrasts strongly with the subject (a deep tone usually works best).
+
+Output only the JSON object, nothing else.`;
 }

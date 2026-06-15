@@ -5,7 +5,7 @@ import {
   mkdirSync,
 } from "node:fs";
 import { rename, unlink, writeFile, stat } from "node:fs/promises";
-import { join, extname, resolve } from "node:path";
+import { join, extname, relative, resolve, isAbsolute } from "node:path";
 import { randomUUID } from "node:crypto";
 
 const STORAGE_DIR = process.env.STORAGE_DIR ?? "./storage";
@@ -52,7 +52,7 @@ export async function saveZip(buffer: Buffer): Promise<string> {
   const tmpPath = `${finalPath}.tmp-${randomUUID()}`;
   await writeFile(tmpPath, buffer);
   await rename(tmpPath, finalPath);
-  return join("zips", filename);
+  return `zips/${filename}`;
 }
 
 export async function saveCover(
@@ -67,14 +67,17 @@ export async function saveCover(
   const tmpPath = `${finalPath}.tmp-${randomUUID()}`;
   await writeFile(tmpPath, buffer);
   await rename(tmpPath, finalPath);
-  return join("covers", filename);
+  return `covers/${filename}`;
 }
 
 function absolutePath(relPath: string): string {
-  // Guard against path traversal: the resolved path must stay within STORAGE_DIR.
+  // Accept stored paths regardless of OS separator (DB may hold "zips/x" or "zips\\x").
+  const normalized = relPath.replace(/\\/g, "/");
   const base = resolve(STORAGE_DIR);
-  const full = resolve(base, relPath);
-  if (full !== base && !full.startsWith(base + "/")) {
+  const full = resolve(base, normalized);
+  // Guard against path traversal: the resolved path must stay within STORAGE_DIR.
+  const rel = relative(base, full);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
     throw new Error("Refusing to access path outside storage dir");
   }
   return full;

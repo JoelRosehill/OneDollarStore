@@ -50,9 +50,10 @@ export const products = sqliteTable("products", {
 
 export const orders = sqliteTable("orders", {
   id: text("id").primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
+  // Null for guest (not-signed-in) purchases.
+  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+  // For guest orders: SHA-256 of the guest cookie token that owns this order.
+  guestToken: text("guest_token"),
   // 'pending' | 'paid' | 'failed' | 'refunded'
   status: text("status").notNull().default("pending"),
   // 'mock' | 'stripe'
@@ -84,6 +85,27 @@ export const orderItems = sqliteTable(
   ],
 );
 
+/**
+ * One-time, time-limited download permits for guest (not-signed-in) buyers.
+ * Tied to one computer by IP and/or the guest cookie; single use; 15-min expiry.
+ */
+export const downloadGrants = sqliteTable("download_grants", {
+  // Random token used in the download URL.
+  id: text("id").primaryKey(),
+  productId: text("product_id")
+    .notNull()
+    .references(() => products.id, { onDelete: "cascade" }),
+  orderId: text("order_id").references(() => orders.id, {
+    onDelete: "cascade",
+  }),
+  ip: text("ip").notNull().default(""),
+  // SHA-256 of the guest cookie token, for cookie-based binding.
+  guestToken: text("guest_token").notNull().default(""),
+  expiresAt: timestamp("expires_at").notNull(),
+  consumedAt: timestamp("consumed_at"),
+  createdAt: timestamp("created_at").notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Session = typeof sessions.$inferSelect;
@@ -91,6 +113,7 @@ export type Product = typeof products.$inferSelect;
 export type NewProduct = typeof products.$inferInsert;
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
+export type DownloadGrant = typeof downloadGrants.$inferSelect;
 
 export const CATEGORIES = ["programming", "design", "everyday"] as const;
 export type Category = (typeof CATEGORIES)[number];
