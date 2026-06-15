@@ -15,7 +15,10 @@ const databaseUrl = process.env.DATABASE_URL ?? "./data/store.db";
 const storageDir = process.env.STORAGE_DIR ?? "./storage";
 const zipDir = join(storageDir, "zips");
 
-const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@onedollarstore.test";
+// Normalize to match login/registration, which lowercase the email.
+const adminEmail = (process.env.SEED_ADMIN_EMAIL ?? "admin@onedollarstore.test")
+  .trim()
+  .toLowerCase();
 const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "changeme-admin-123";
 const adminName = process.env.SEED_ADMIN_NAME ?? "Shopkeeper";
 
