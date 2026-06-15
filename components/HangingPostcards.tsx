@@ -4,21 +4,21 @@ interface Card {
   text: string;
   left: number; // % across the rail
   drop: number; // string length in px
-  tilt: number; // resting tilt
-  amp: number; // sway amplitude (deg)
+  amp: number; // sway amplitude (unitless, ~ degrees of peak swing)
   dur: number; // sway duration (s)
   delay: number; // negative so cards start mid-swing, desynced
   tone: string; // paper tone
 }
 
 // Decorative bunting. Short copy, no em-dashes (taste-skill 9.G).
-// Each card sways at its own speed/phase so the row reads like a breeze.
+// Each card sways a different amount at a different speed/phase, so the row
+// drifts irregularly like a light wind rather than swinging in lockstep.
 const CARDS: Card[] = [
-  { text: "Open daily", left: 8, drop: 26, tilt: -3, amp: 4, dur: 3.8, delay: -0.2, tone: "#ece3cf" },
-  { text: "New tool today!", left: 27, drop: 44, tilt: 2, amp: 6, dur: 5.1, delay: -1.6, tone: "#e8dcc0" },
-  { text: "Everything 99¢", left: 48, drop: 20, tilt: -2, amp: 3.5, dur: 4.3, delay: -0.9, tone: "#efe7d4" },
-  { text: "Built on stream", left: 69, drop: 40, tilt: 3, amp: 5.5, dur: 5.6, delay: -2.3, tone: "#e6dcc6" },
-  { text: "Grab a crate", left: 88, drop: 30, tilt: -2, amp: 4.5, dur: 4.0, delay: -0.5, tone: "#eadfca" },
+  { text: "Open daily", left: 8, drop: 26, amp: 3, dur: 5.3, delay: -0.4, tone: "#ece3cf" },
+  { text: "New tool today!", left: 27, drop: 44, amp: 4.5, dur: 6.7, delay: -2.1, tone: "#e8dcc0" },
+  { text: "Everything 99¢", left: 48, drop: 20, amp: 2.4, dur: 4.6, delay: -1.2, tone: "#efe7d4" },
+  { text: "Built on stream", left: 69, drop: 40, amp: 4, dur: 7.4, delay: -3.3, tone: "#e6dcc6" },
+  { text: "Grab a crate", left: 88, drop: 30, amp: 3.4, dur: 5.9, delay: -0.8, tone: "#eadfca" },
 ];
 
 export function HangingPostcards() {
@@ -38,8 +38,7 @@ export function HangingPostcards() {
             className="postcard flex flex-col items-center"
             style={
               {
-                "--sway-a": `${c.tilt - c.amp}deg`,
-                "--sway-b": `${c.tilt + c.amp}deg`,
+                "--amp": `${c.amp}`,
                 "--sway-dur": `${c.dur}s`,
                 "--sway-delay": `${c.delay}s`,
               } as CSSProperties

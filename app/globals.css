@@ -230,21 +230,31 @@ body {
 .postcard-rail {
   position: relative;
 }
+/* Gusty, irregular swing that returns to hanging-straight (0deg). Amplitude is
+   a unitless per-card var so each card moves a different amount. */
 @keyframes postcard-sway {
   0% {
-    transform: rotate(var(--sway-a, -4deg));
+    transform: rotate(0deg);
   }
-  50% {
-    transform: rotate(var(--sway-b, 4deg));
+  18% {
+    transform: rotate(calc(var(--amp, 3) * 1deg));
+  }
+  41% {
+    transform: rotate(calc(var(--amp, 3) * -0.62deg));
+  }
+  63% {
+    transform: rotate(calc(var(--amp, 3) * 0.74deg));
+  }
+  84% {
+    transform: rotate(calc(var(--amp, 3) * -0.32deg));
   }
   100% {
-    transform: rotate(var(--sway-a, -4deg));
+    transform: rotate(0deg);
   }
 }
 .postcard {
   transform-origin: 50% 0; /* pivots at the string, like a pendulum */
-  transform: rotate(var(--sway-a, 0deg));
-  animation: postcard-sway var(--sway-dur, 4s) ease-in-out var(--sway-delay, 0s)
+  animation: postcard-sway var(--sway-dur, 5s) ease-in-out var(--sway-delay, 0s)
     infinite;
   will-change: transform;
 }
