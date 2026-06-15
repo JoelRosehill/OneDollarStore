@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, like } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   orderItems,
@@ -13,8 +13,12 @@ import {
 export async function getPublishedProducts(opts?: {
   category?: Category;
 }): Promise<Product[]> {
+  // Match tools whose categories JSON array contains the requested aisle key.
   const where = opts?.category
-    ? and(eq(products.published, true), eq(products.category, opts.category))
+    ? and(
+        eq(products.published, true),
+        like(products.categories, `%"${opts.category}"%`),
+      )
     : eq(products.published, true);
   return db
     .select()

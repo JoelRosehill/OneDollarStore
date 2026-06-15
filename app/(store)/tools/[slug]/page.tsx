@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { getProductBySlug } from "@/lib/queries";
 import { getCurrentUser, userOwnsProduct } from "@/lib/auth/session";
-import { CATEGORY_LABELS, type Category } from "@/lib/db/schema";
+import { CATEGORY_LABELS, productAisles } from "@/lib/db/schema";
 import { ProductCover } from "@/components/ProductCover";
 import { PriceTag } from "@/components/PriceTag";
 import { ScrollSwing } from "@/components/ScrollSwing";
@@ -64,8 +64,12 @@ export default async function ProductPage({
 
         {/* Buy panel */}
         <div>
-          <span className="pill">
-            {CATEGORY_LABELS[product.category as Category] ?? product.category}
+          <span className="flex flex-wrap gap-1.5">
+            {productAisles(product).map((c) => (
+              <span key={c} className="pill">
+                {CATEGORY_LABELS[c]}
+              </span>
+            ))}
           </span>
           <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight tracking-tight text-chalk">
             {product.title}

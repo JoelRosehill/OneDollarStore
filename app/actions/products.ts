@@ -49,7 +49,6 @@ const fieldsSchema = z.object({
   title: z.string().trim().min(2, "Title is required").max(120),
   summary: z.string().trim().min(5, "Summary is required").max(200),
   description: z.string().trim().max(5000).default(""),
-  category: z.enum(CATEGORIES),
   priceCents: z.coerce.number().int().min(1).max(100000).default(99),
 });
 
@@ -58,9 +57,28 @@ function readFields(formData: FormData) {
     title: formData.get("title"),
     summary: formData.get("summary"),
     description: formData.get("description") ?? "",
-    category: formData.get("category"),
     priceCents: formData.get("priceCents") ?? 99,
   });
+}
+
+/** Read the checked aisles. Requires at least one. */
+function readCategories(
+  formData: FormData,
+): { ok: true; list: (typeof CATEGORIES)[number][] } | { ok: false; error: string } {
+  const list = Array.from(
+    new Set(
+      formData
+        .getAll("categories")
+        .map(String)
+        .filter((c): c is (typeof CATEGORIES)[number] =>
+          (CATEGORIES as readonly string[]).includes(c),
+        ),
+    ),
+  );
+  if (list.length === 0) {
+    return { ok: false, error: "Pick at least one aisle" };
+  }
+  return { ok: true, list };
 }
 
 async function bufferFromFile(file: File): Promise<Buffer> {
@@ -130,6 +148,9 @@ export async function createProduct(
     return { error: "A .zip tool file is required" };
   }
 
+  const cats = readCategories(formData);
+  if (!cats.ok) return { error: cats.error };
+
   const icon = readIconData(formData);
   if (!icon.ok) return { error: icon.error };
 
@@ -157,7 +178,8 @@ export async function createProduct(
     summary: parsed.data.summary,
     description: parsed.data.description,
     priceCents: parsed.data.priceCents,
-    category: parsed.data.category,
+    category: cats.list[0],
+    categories: JSON.stringify(cats.list),
     tags: JSON.stringify(parseTagInput(String(formData.get("tags") ?? ""))),
     coverImagePath: coverPath,
     iconData: icon.value,
@@ -188,6 +210,9 @@ export async function updateProduct(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid fields" };
   }
+
+  const cats = readCategories(formData);
+  if (!cats.ok) return { error: cats.error };
 
   const icon = readIconData(formData);
   if (!icon.ok) return { error: icon.error };
@@ -220,7 +245,8 @@ export async function updateProduct(
       summary: parsed.data.summary,
       description: parsed.data.description,
       priceCents: parsed.data.priceCents,
-      category: parsed.data.category,
+      category: cats.list[0],
+      categories: JSON.stringify(cats.list),
       tags: JSON.stringify(parseTagInput(String(formData.get("tags") ?? ""))),
       published: formData.get("published") === "on",
       iconData: icon.value,

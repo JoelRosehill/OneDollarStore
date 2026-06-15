@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { ProductCover } from "./ProductCover";
 import { PriceTag } from "./PriceTag";
-import { CATEGORY_LABELS, type Product } from "@/lib/db/schema";
+import { CATEGORY_LABELS, productAisles, type Product } from "@/lib/db/schema";
 
 /**
  * Server component. Hover lift + slight tilt are pure CSS (see `.tag-card` in
@@ -37,9 +37,12 @@ export function PriceTagCard({
         </div>
 
         <div className="mt-3 flex flex-1 flex-col">
-          <span className="pill self-start">
-            {CATEGORY_LABELS[product.category as keyof typeof CATEGORY_LABELS] ??
-              product.category}
+          <span className="flex flex-wrap gap-1">
+            {productAisles(product).map((c) => (
+              <span key={c} className="pill">
+                {CATEGORY_LABELS[c]}
+              </span>
+            ))}
           </span>
           <h3 className="mt-2 font-display text-lg font-bold leading-tight text-chalk">
             {product.title}

@@ -15,6 +15,13 @@
       "when": 1781522110702,
       "tag": "0001_material_smiling_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1781532625822,
+      "tag": "0002_unknown_fallen_one",
+      "breakpoints": true
     }
   ]
 }

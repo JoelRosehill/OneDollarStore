@@ -10,7 +10,13 @@ import {
   updateProduct,
   type ProductFormState,
 } from "@/app/actions/products";
-import { CATEGORIES, CATEGORY_LABELS, type Product } from "@/lib/db/schema";
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  productAisles,
+  type Category,
+  type Product,
+} from "@/lib/db/schema";
 import { parseTags, tagsToInput } from "@/lib/utils";
 
 const initial: ProductFormState = {};
@@ -20,6 +26,9 @@ export function ProductForm({ product }: { product?: Product }) {
   const action = isEdit ? updateProduct : createProduct;
   const [state, formAction] = useActionState(action, initial);
   const formRef = useRef<HTMLFormElement>(null);
+  const checkedAisles: Category[] = product
+    ? productAisles(product)
+    : ["programming"];
 
   return (
     <form ref={formRef} action={formAction} className="flex max-w-2xl flex-col gap-5">
@@ -55,38 +64,41 @@ export function ProductForm({ product }: { product?: Product }) {
 
       <MarkdownField defaultValue={product?.description} />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="category" className="field-label">
-            Aisle
-          </label>
-          <select
-            id="category"
-            name="category"
-            className="field-input"
-            defaultValue={product?.category ?? "programming"}
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
+      <div>
+        <span className="field-label">Aisles (pick one or more)</span>
+        <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {CATEGORIES.map((c) => (
+            <label
+              key={c}
+              className="flex cursor-pointer items-center gap-2 rounded-md border border-walnut-600 px-3 py-2 hover:border-walnut-500"
+            >
+              <input
+                type="checkbox"
+                name="categories"
+                value={c}
+                defaultChecked={checkedAisles.includes(c)}
+                className="h-4 w-4 accent-[var(--color-vermilion-500)]"
+              />
+              <span className="text-sm font-semibold text-chalk">
                 {CATEGORY_LABELS[c]}
-              </option>
-            ))}
-          </select>
+              </span>
+            </label>
+          ))}
         </div>
+      </div>
 
-        <div>
-          <label htmlFor="priceCents" className="field-label">
-            Price (cents)
-          </label>
-          <input
-            id="priceCents"
-            name="priceCents"
-            type="number"
-            min={1}
-            className="field-input"
-            defaultValue={product?.priceCents ?? 99}
-          />
-        </div>
+      <div className="max-w-[12rem]">
+        <label htmlFor="priceCents" className="field-label">
+          Price (cents)
+        </label>
+        <input
+          id="priceCents"
+          name="priceCents"
+          type="number"
+          min={1}
+          className="field-input"
+          defaultValue={product?.priceCents ?? 99}
+        />
       </div>
 
       <div>

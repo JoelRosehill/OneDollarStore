@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus, PencilSimple, Trash, Eye, EyeSlash } from "@phosphor-icons/react/dist/ssr";
 import { getAllProducts } from "@/lib/queries";
 import { deleteProduct, togglePublish } from "@/app/actions/products";
-import { CATEGORY_LABELS, type Category } from "@/lib/db/schema";
+import { CATEGORY_LABELS, productAisles } from "@/lib/db/schema";
 import { formatPrice } from "@/lib/utils";
 
 export default async function AdminProductsPage() {
@@ -50,7 +50,9 @@ export default async function AdminProductsPage() {
                     </Link>
                   </td>
                   <td className="hidden px-4 py-3 text-chalk-dim sm:table-cell">
-                    {CATEGORY_LABELS[p.category as Category] ?? p.category}
+                    {productAisles(p)
+                      .map((c) => CATEGORY_LABELS[c])
+                      .join(", ")}
                   </td>
                   <td className="px-4 py-3 text-chalk">{formatPrice(p.priceCents)}</td>
                   <td className="px-4 py-3">

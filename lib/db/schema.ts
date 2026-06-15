@@ -31,8 +31,10 @@ export const products = sqliteTable("products", {
   summary: text("summary").notNull(),
   description: text("description").notNull().default(""),
   priceCents: integer("price_cents").notNull().default(99),
-  // 'programming' | 'design' | 'everyday'
+  // Primary aisle, kept for compatibility: 'programming' | 'design' | 'everyday'
   category: text("category").notNull(),
+  // JSON array of aisle keys (a tool can be in more than one aisle).
+  categories: text("categories").notNull().default("[]"),
   // JSON-encoded string[] of tags.
   tags: text("tags").notNull().default("[]"),
   coverImagePath: text("cover_image_path"),
@@ -98,5 +100,36 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   design: "For Designers",
   everyday: "For Everyday Users",
 };
+
+export function isCategory(value: unknown): value is Category {
+  return (
+    typeof value === "string" &&
+    (CATEGORIES as readonly string[]).includes(value)
+  );
+}
+
+/** Parse the JSON categories array into validated, de-duplicated aisle keys. */
+export function parseCategoryList(raw: string | null | undefined): Category[] {
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr)) {
+      return Array.from(new Set(arr.filter(isCategory)));
+    }
+  } catch {
+    // fall through
+  }
+  return [];
+}
+
+/** A product's aisles, falling back to the legacy single `category`. */
+export function productAisles(p: {
+  categories?: string | null;
+  category?: string | null;
+}): Category[] {
+  const cats = parseCategoryList(p.categories);
+  if (cats.length) return cats;
+  return isCategory(p.category) ? [p.category] : [];
+}
 
 export { sql };

@@ -162,6 +162,7 @@ async function main() {
         description: tool.description,
         priceCents: 99,
         category: tool.category,
+        categories: JSON.stringify([tool.category]),
         tags: JSON.stringify(tool.tags),
         coverImagePath: null,
         zipFilePath: join("zips", zipName),
@@ -186,6 +187,20 @@ async function main() {
     icons += res.changes;
   }
   console.log(`Icons applied to ${icons} product(s).`);
+
+  // A few tools live in more than one aisle (demonstrates multi-category).
+  const MULTI: Record<string, string[]> = {
+    "palette-smith": ["design", "everyday"],
+    "favicon-foundry": ["design", "programming"],
+    "unit-bazaar": ["everyday", "programming"],
+  };
+  for (const [slug, cats] of Object.entries(MULTI)) {
+    sqlite
+      .prepare(
+        "UPDATE products SET category = ?, categories = ?, updated_at = ? WHERE slug = ?",
+      )
+      .run(cats[0], JSON.stringify(cats), Date.now(), slug);
+  }
 
   sqlite.close();
   console.log("Seed complete.");
