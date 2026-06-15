@@ -4,6 +4,7 @@ import { useActionState, useRef } from "react";
 import Link from "next/link";
 import { SubmitButton } from "@/components/SubmitButton";
 import { IconStudio } from "@/components/admin/IconStudio";
+import { MarkdownField } from "@/components/admin/MarkdownField";
 import {
   createProduct,
   updateProduct,
@@ -52,19 +53,7 @@ export function ProductForm({ product }: { product?: Product }) {
         />
       </div>
 
-      <div>
-        <label htmlFor="description" className="field-label">
-          Description
-        </label>
-        <textarea
-          id="description"
-          name="description"
-          rows={6}
-          className="field-input"
-          defaultValue={product?.description}
-          placeholder="What the tool does, who it is for, how it helps."
-        />
-      </div>
+      <MarkdownField defaultValue={product?.description} />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>

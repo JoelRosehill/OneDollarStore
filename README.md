@@ -51,6 +51,13 @@ The default seeded admin is `admin@onedollarstore.test` /
 - **Admin** (`/admin`, admin role only): add a tool with a `.zip` upload, edit or
   replace it, publish/unpublish, and view orders. Non-admins get a 404.
 
+## Tool descriptions (markdown)
+
+A tool's **Description** is written in Markdown. The admin form has a
+Write/Preview toggle, and the product page renders it (headings, lists, bold,
+links, tables, code) via `components/Markdown.tsx` (react-markdown + remark-gfm,
+no raw HTML, styled by the `.md` rules in `globals.css`). Just paste Markdown.
+
 ## Tool icons (pixel art)
 
 Each tool's cover art is a colored rounded square with a pixel-art sprite,

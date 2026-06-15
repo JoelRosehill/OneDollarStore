@@ -14,6 +14,7 @@ import { CATEGORY_LABELS, type Category } from "@/lib/db/schema";
 import { ProductCover } from "@/components/ProductCover";
 import { PriceTag } from "@/components/PriceTag";
 import { ScrollSwing } from "@/components/ScrollSwing";
+import { Markdown } from "@/components/Markdown";
 import { startCheckout } from "@/app/actions/checkout";
 import { formatPrice, parseTags } from "@/lib/utils";
 
@@ -124,9 +125,9 @@ export default async function ProductPage({
         <h2 className="font-display text-2xl font-bold text-chalk">
           What this tool does
         </h2>
-        <p className="mt-3 whitespace-pre-line leading-relaxed text-chalk-dim">
+        <Markdown className="mt-3">
           {product.description || product.summary}
-        </p>
+        </Markdown>
 
         {tags.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-2">

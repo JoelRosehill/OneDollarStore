@@ -259,6 +259,130 @@ body {
   will-change: transform;
 }
 
+/* Rendered markdown (product descriptions). */
+.md {
+  color: var(--color-chalk-dim);
+  line-height: 1.7;
+}
+.md > :first-child {
+  margin-top: 0;
+}
+.md > :last-child {
+  margin-bottom: 0;
+}
+.md p {
+  margin: 0.85rem 0;
+}
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--color-chalk);
+  line-height: 1.2;
+  margin: 1.6rem 0 0.6rem;
+}
+.md h1 {
+  font-size: 1.6rem;
+}
+.md h2 {
+  font-size: 1.3rem;
+}
+.md h3 {
+  font-size: 1.12rem;
+}
+.md a {
+  color: var(--color-vermilion-400);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.md a:hover {
+  color: var(--color-vermilion-500);
+}
+.md strong {
+  color: var(--color-chalk);
+  font-weight: 700;
+}
+.md ul,
+.md ol {
+  margin: 0.85rem 0;
+  padding-left: 1.4rem;
+}
+.md ul {
+  list-style: disc;
+}
+.md ol {
+  list-style: decimal;
+}
+.md li {
+  margin: 0.3rem 0;
+}
+.md li::marker {
+  color: var(--color-vermilion-400);
+}
+.md blockquote {
+  border-left: 3px solid var(--color-vermilion-500);
+  padding-left: 0.9rem;
+  margin: 1rem 0;
+  color: var(--color-chalk);
+  font-style: italic;
+}
+.md code {
+  font-family: var(--font-geist), ui-monospace, monospace;
+  font-size: 0.86em;
+  background: var(--color-walnut-900);
+  border: 1px solid var(--color-walnut-600);
+  border-radius: 5px;
+  padding: 0.1rem 0.35rem;
+}
+.md pre {
+  background: var(--color-walnut-900);
+  border: 1px solid var(--color-walnut-600);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+.md pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.85rem;
+}
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--color-walnut-600);
+  margin: 1.5rem 0;
+}
+.md table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+}
+.md th,
+.md td {
+  border: 1px solid var(--color-walnut-600);
+  padding: 0.45rem 0.7rem;
+  text-align: left;
+}
+.md th {
+  background: var(--color-walnut-700);
+  color: var(--color-chalk);
+  font-weight: 700;
+}
+.md img {
+  max-width: 100%;
+  border-radius: 8px;
+  margin: 1rem 0;
+}
+.md input[type="checkbox"] {
+  margin-right: 0.4rem;
+  accent-color: var(--color-vermilion-500);
+}
+
 /* Honor reduced motion globally. */
 @media (prefers-reduced-motion: reduce) {
   *,
