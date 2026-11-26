@@ -1,4 +1,17 @@
-# The One Dollar Store
+<h1 align="center">The One Dollar Store</h1>
+
+<p align="center">
+  <em>A self-contained storefront that ships a new small tool every day for 99 cents.</em>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/next.js-16-000000?style=flat-square&labelColor=0a0a0a&logo=next.js&logoColor=white">
+  <img src="https://img.shields.io/badge/typescript-5-3178c6?style=flat-square&labelColor=0a0a0a&logo=typescript&logoColor=white">
+  <img src="https://img.shields.io/badge/sqlite-drizzle-003b57?style=flat-square&labelColor=0a0a0a&logo=sqlite&logoColor=white">
+  <img src="https://img.shields.io/badge/styling-tailwind%204-38bdf8?style=flat-square&labelColor=0a0a0a&logo=tailwindcss&logoColor=white">
+</p>
+
+---
 
 A playful, wooden-shack themed digital storefront. A new useful tool is built
 and shipped every day, zipped up, and sold for 99 cents. Tools for programmers,
