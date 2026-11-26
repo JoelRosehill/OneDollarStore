@@ -49,8 +49,9 @@ npm run dev                 # http://localhost:3000
 | `PAYMENT_PROVIDER` | `mock` (default). `stripe` is reserved for later. |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` / `SEED_ADMIN_NAME` | Used only by `db:seed` to create the first admin |
 
-The default seeded admin is `admin@onedollarstore.test` /
-`changeme-admin-123` (change these in `.env` before seeding for anything real).
+The seeded admin uses `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` from `.env`.
+Set a real password there before running `npm run db:seed` anywhere other than a
+local demo.
 
 ## How it works
 
